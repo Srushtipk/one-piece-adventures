@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Piece - Pirate Adventures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rum+Raisin&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pirate-red: #DC143C;
+            --pirate-gold: #FFD700;
+            --pirate-dark-gold: #B8860B;
+            --ocean-blue: #1e3a5f;
+            --ocean-deep: #0a1929;
+            --treasure-bronze: #CD7F32;
+            --skull-white: #F5F5DC;
+            --blood-red: #8B0000;
+            --sea-foam: #4A9B8E;
+        }
+        
+        body {
+            font-family: 'Rum Raisin', serif;
+            background: linear-gradient(135deg, var(--ocean-deep) 0%, var(--ocean-blue) 50%, #2d5f7f 100%);
+            background-size: 400% 400%;
+            animation: oceanWave 40s ease infinite; /* Slower, less demanding animation */
+            overflow: hidden;
+            user-select: none;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:  
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px);
+            pointer-events: none;
+        }
+        
+        @keyframes oceanWave {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-30px) rotate(2deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-100%) rotate(-5deg); opacity: 0; }
+            to { transform: translateY(0) rotate(0deg); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-10px) rotate(-3deg); }
+            75% { transform: translateX(10px) rotate(3deg); }
+        }
+
+        .pirate-title {
+            font-family: 'Pirata One', cursive;
+            color: var(--pirate-gold);
+            text-shadow: 
+                3px 3px 0 var(--blood-red),
+                6px 6px 0 var(--ocean-deep),
+                0 0 30px rgba(255, 215, 0, 0.5);
+            animation: float 4s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+        
+        .game-container {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .modal {
+            background: rgba(10, 25, 41, 0.8);
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal-content, .card {
+            background: linear-gradient(135deg, var(--ocean-blue) 0%, var(--ocean-deep) 100%);
+            border: 6px solid var(--pirate-gold);
+            box-shadow: 
+                0 0 40px rgba(255,215,0,0.3),
+                0 20px 60px rgba(0,0,0,0.6),
+                inset 0 0 60px rgba(255,215,0,0.1);
+            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+        }
+
+        .btn-pirate {
+            background: linear-gradient(135deg, var(--pirate-red) 0%, var(--blood-red) 50%, var(--pirate-red) 100%);
+            background-size: 200% 200%;
+            border: 4px solid var(--pirate-gold);
+            color: var(--skull-white);
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 8px 20px rgba(220,20,60,0.4),
+                inset 0 2px 10px rgba(255,215,0,0.3);
+            position: relative;
+            overflow: hidden;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .btn-pirate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-pirate:hover::before {
+            left: 100%;
+        }
+        
+        .btn-pirate:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 
+                0 15px 35px rgba(220,20,60,0.6),
+                0 0 30px rgba(255,215,0,0.5),
+                inset 0 2px 10px rgba(255,215,0,0.5);
+            border-color: var(--skull-white);
+            background-position: 100% 50%;
+        }
+        
+        .btn-back {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            background: linear-gradient(135deg, var(--treasure-bronze), var(--pirate-dark-gold));
+        }
+        
+        .answer-btn.correct {
+            background: linear-gradient(135deg, var(--sea-foam) 0%, #2d8659 100%);
+            border-color: #FFD700;
+            animation: pulse 0.5s ease-out;
+            box-shadow: 0 0 30px rgba(74,155,142,0.8);
+        }
+        
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #C41E3A 0%, #8B0000 100%);
+            border-color: #8B0000;
+            animation: shake 0.5s ease-out;
+            box-shadow: 0 0 30px rgba(196,30,58,0.8);
+        }
+        
+        h2, h3 {
+            color: var(--pirate-gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-family: 'Pirata One', cursive;
+        }
+        
+        .question-text {
+            color: var(--skull-white);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .progress-indicator {
+            color: var(--pirate-gold);
+            background: rgba(10,25,41,0.6);
+            border: 2px solid var(--treasure-bronze);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Memory Match Game Styles */
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            perspective: 1000px; /* For 3D flip effect */
+        }
+        .memory-card {
+            width: 100%;
+            aspect-ratio: 2/3;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+        .memory-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+        .card-front {
+            background: linear-gradient(135deg, var(--treasure-bronze), var(--pirate-dark-gold));
+            border: 4px solid var(--pirate-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--ocean-deep);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        .card-back {
+            background-color: var(--skull-white);
+            transform: rotateY(180deg);
+            border: 4px solid var(--treasure-bronze);
+            padding: 5px;
+        }
+        .card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+    </style>
+</head>
+<body class="w-screen h-screen m-0">
+    <!-- Main Menu -->
+    <div id="main-menu" class="w-full h-full flex flex-col items-center justify-center p-4 relative z-10">
+        <h1 class="pirate-title text-6xl md:text-9xl mb-16 text-center">ONE PIECE</h1>
+        <p class="text-3xl md:text-4xl text-amber-300 mb-12 text-center font-bold" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">⚓ PIRATE ADVENTURES ⚓</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
+            <button onclick="showGame('memory-match')" class="btn-pirate text-3xl md:text-4xl font-bold py-14 rounded-xl shadow-2xl">
+                <div class="relative z-10">🤔<br>MEMORY<br>MATCH</div>
+            </button>
+            <button onclick="showGame('trivia')" class="btn-pirate text-3xl md:text-4xl font-bold py-14 rounded-xl shadow-2xl">
+                <div class="relative z-10">🧠<br>TRIVIA<br>CHALLENGE</div>
+            </button>
+            <button onclick="showGame('quiz')" class="btn-pirate text-3xl md:text-4xl font-bold py-14 rounded-xl shadow-2xl">
+                <div class="relative z-10">🏴‍☠️<br>WHICH<br>PIRATE?</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Memory Match Game -->
+    <div id="memory-match-game" class="game-container hidden flex-col items-center justify-center p-4">
+        <button class="btn-pirate btn-back text-xl px-6 py-3 rounded-xl shadow-lg" onclick="showMenu()">← BACK TO PORT</button>
+        <div class="card w-full max-w-4xl p-8 rounded-2xl text-center shadow-2xl">
+            <h2 class="text-5xl md:text-6xl mb-6 font-bold">Memory Match</h2>
+            <p id="memory-moves" class="text-3xl mb-6 question-text">Moves: <span class="font-bold text-amber-300">0</span></p>
+            <div id="memory-board" class="memory-board w-full max-w-3xl mx-auto">
+                <!-- Cards will be generated by JS -->
+            </div>
+        </div>
+        <div id="memory-win-modal" class="modal fixed inset-0 hidden items-center justify-center z-50">
+            <div class="modal-content w-11/12 max-w-lg p-12 rounded-2xl text-center">
+                <h2 class="text-5xl md:text-6xl mb-8 font-bold">🎉 TREASURE FOUND!</h2>
+                <p id="memory-win-text" class="text-xl md:text-2xl mb-10 leading-relaxed question-text">You found all the matches!</p>
+                <button class="btn-pirate text-3xl md:text-4xl font-bold py-5 px-12 rounded-xl shadow-2xl" onclick="startMemoryMatch()">
+                    <span class="relative z-10">PLAY AGAIN!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Trivia Game -->
+    <div id="trivia-game" class="game-container hidden flex-col items-center justify-center p-4">
+        <button class="btn-pirate btn-back text-xl px-6 py-3 rounded-xl shadow-lg" onclick="showMenu()">← BACK TO PORT</button>
+        <div id="trivia-card" class="card w-full max-w-4xl p-12 rounded-2xl text-center shadow-2xl">
+            <div class="progress-indicator text-2xl mb-6 font-bold">QUESTION <span id="trivia-current">1</span> OF <span id="trivia-total">5</span></div>
+            <h2 id="trivia-question" class="text-3xl md:text-4xl mb-10 font-bold leading-relaxed question-text">Trivia Question?</h2>
+            <div id="trivia-answers" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            </div>
+            <div id="trivia-feedback" class="mt-10 text-4xl font-bold h-12"></div>
+            <button id="trivia-next" class="btn-pirate text-2xl md:text-3xl py-4 px-10 rounded-xl mt-8 hidden shadow-2xl">
+                <span class="relative z-10">NEXT QUESTION →</span>
+            </button>
+        </div>
+        <div id="trivia-results" class="card w-full max-w-4xl p-12 rounded-2xl text-center shadow-2xl hidden">
+            <h2 class="text-6xl md:text-7xl mb-8 font-bold">🎉 VOYAGE COMPLETE!</h2>
+            <p class="text-4xl md:text-5xl mb-10 question-text">YOUR SCORE: <span id="trivia-final-score" class="font-bold" style="color: var(--pirate-gold);"></span></p>
+            <button class="btn-pirate text-3xl py-5 px-12 rounded-xl shadow-2xl" onclick="startTrivia()">
+                <span class="relative z-10">SAIL AGAIN!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Personality Quiz Game -->
+    <div id="quiz-game" class="game-container hidden flex-col items-center justify-center p-4">
+        <button class="btn-pirate btn-back text-xl px-6 py-3 rounded-xl shadow-lg" onclick="showMenu()">← BACK TO PORT</button>
+        <div id="quiz-card" class="card w-full max-w-4xl p-12 rounded-2xl text-center shadow-2xl">
+            <div class="progress-indicator text-2xl mb-6 font-bold">QUESTION <span id="quiz-current">1</span> OF <span id="quiz-total">3</span></div>
+            <h2 id="quiz-question" class="text-3xl md:text-4xl mb-10 font-bold leading-relaxed question-text">Personality Question?</h2>
+            <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            </div>
+        </div>
+        <div id="quiz-result" class="card w-full max-w-4xl p-12 rounded-2xl text-center shadow-2xl hidden">
+            <h2 class="text-5xl md:text-6xl mb-6 font-bold">YOU ARE...</h2>
+            <h3 id="quiz-result-name" class="text-6xl md:text-8xl mb-8 font-bold" style="color: var(--pirate-red); text-shadow: 3px 3px 0 var(--pirate-gold), 6px 6px 10px rgba(0,0,0,0.8);"></h3>
+            <img id="quiz-result-img" src="" class="mx-auto rounded-xl border-6 border-amber-400 w-72 h-auto mb-10 shadow-2xl" style="box-shadow: 0 0 40px rgba(255,215,0,0.4);">
+            <p id="quiz-result-desc" class="text-2xl mb-10 leading-relaxed question-text"></p>
+            <button class="btn-pirate text-3xl py-5 px-12 rounded-xl shadow-2xl" onclick="startQuiz()">
+                <span class="relative z-10">SAIL AGAIN!</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Core Navigation ---
+        const allGames = document.querySelectorAll('.game-container');
+        const mainMenu = document.getElementById('main-menu');
+
+        function showMenu() {
+            stopAllGames();
+            mainMenu.classList.remove('hidden');
+            allGames.forEach(game => game.classList.add('hidden'));
+        }
+
+        function showGame(gameId) {
+            mainMenu.classList.add('hidden');
+            allGames.forEach(game => game.classList.add('hidden'));
+            document.getElementById(`${gameId}-game`).classList.remove('hidden');
+            
+            if (gameId === 'memory-match') startMemoryMatch();
+            if (gameId === 'trivia') startTrivia();
+            if (gameId === 'quiz') startQuiz();
+        }
+        
+        function stopAllGames() {
+             
+        }
+
+        
+        const memoryGame = {
+            board: document.getElementById('memory-board'),
+            movesEl: document.querySelector('#memory-moves span'),
+            winModal: document.getElementById('memory-win-modal'),
+            characters: [
+                { name: 'Luffy', img: 'images/luffy.png' }, { name: 'Zoro', img: 'images/zoro.png' },
+                { name: 'Nami', img: 'images/nami.png' }, { name: 'Usopp', img: 'images/usopp.png' },
+                { name: 'Sanji', img: 'images/sanji.png' }, { name: 'Chopper', img: 'images/chopper.png' },
+                { name: 'Franky', img: 'images/franky.png' }, { name: 'Brook', img: 'images/brook.png' }
+            ],
+            hasFlippedCard: false,
+            lockBoard: false,
+            firstCard: null,
+            secondCard: null,
+            moves: 0,
+            matchedPairs: 0,
+
+            start() {
+                this.winModal.classList.add('hidden');
+                this.moves = 0;
+                this.matchedPairs = 0;
+                this.movesEl.textContent = this.moves;
+                this.board.innerHTML = '';
+                this.hasFlippedCard = false;
+                this.lockBoard = false;
+                
+                const gameCards = [...this.characters, ...this.characters]; // Double the array to create pairs
+                gameCards.sort(() => 0.5 - Math.random()); // Shuffle cards
+
+                gameCards.forEach(char => {
+                    const cardElement = document.createElement('div');
+                    cardElement.classList.add('memory-card');
+                    cardElement.dataset.name = char.name;
+
+                    cardElement.innerHTML = `
+                        <div class="card-face card-front">☠️</div>
+                        <div class="card-face card-back">
+                            <img src="${char.img}" alt="${char.name}">
+                        </div>
+                    `;
+                    this.board.appendChild(cardElement);
+                    cardElement.addEventListener('click', () => this.flipCard(cardElement));
+                });
+            },
+
+            flipCard(card) {
+                if (this.lockBoard || card === this.firstCard) return;
+
+                card.classList.add('is-flipped');
+
+                if (!this.hasFlippedCard) {
+                    this.hasFlippedCard = true;
+                    this.firstCard = card;
+                    return;
+                }
+                
+                this.secondCard = card;
+                this.moves++;
+                this.movesEl.textContent = this.moves;
+                this.checkForMatch();
+            },
+
+            checkForMatch() {
+                const isMatch = this.firstCard.dataset.name === this.secondCard.dataset.name;
+                isMatch ? this.disableCards() : this.unflipCards();
+            },
+
+            disableCards() {
+                this.firstCard.removeEventListener('click', this.flipCard);
+                this.secondCard.removeEventListener('click', this.flipCard);
+                this.matchedPairs++;
+                this.resetBoard();
+
+                if (this.matchedPairs === this.characters.length) {
+                    setTimeout(() => {
+                        this.winModal.classList.remove('hidden');
+                        document.getElementById('memory-win-text').textContent = `You found all the matches in ${this.moves} moves!`;
+                    }, 1000);
+                }
+            },
+
+            unflipCards() {
+                this.lockBoard = true;
+                setTimeout(() => {
+                    this.firstCard.classList.remove('is-flipped');
+                    this.secondCard.classList.remove('is-flipped');
+                    this.resetBoard();
+                }, 1500);
+            },
+
+            resetBoard() {
+                [this.hasFlippedCard, this.lockBoard] = [false, false];
+                [this.firstCard, this.secondCard] = [null, null];
+            }
+        };
+
+        function startMemoryMatch() { memoryGame.start(); }
+
+        
+        const triviaGame = {
+            questions: [
+                { q: "What is the name of Luffy's signature attack?", a: ["Gum-Gum Pistol", "Gum-Gum Bazooka", "Gum-Gum Gatling", "All of the above"], correct: 3 },
+                { q: "Who was the first person Luffy asked to join his crew?", a: ["Nami", "Zoro", "Usopp", "Sanji"], correct: 1 },
+                { q: "What is the name of Zoro's three swords style?", a: ["Nitoryu", "Ittoryu", "Santoryu", "Yontoryu"], correct: 2 },
+                { q: "What is Sanji's dream?", a: ["To become King of the Pirates", "To find the All Blue", "To map the entire world", "To become the greatest swordsman"], correct: 1 },
+                { q: "Chopper is a doctor and a...", a: ["Reindeer", "Raccoon Dog", "Moose", "Bear"], correct: 0 }
+            ],
+            currentQ: 0,
+            score: 0,
+
+            start() {
+                this.currentQ = 0;
+                this.score = 0;
+                document.getElementById('trivia-card').classList.remove('hidden');
+                document.getElementById('trivia-results').classList.add('hidden');
+                document.getElementById('trivia-total').textContent = this.questions.length;
+                this.displayQuestion();
+            },
+
+            displayQuestion() {
+                const qData = this.questions[this.currentQ];
+                document.getElementById('trivia-current').textContent = this.currentQ + 1;
+                document.getElementById('trivia-question').textContent = qData.q;
+                const answersContainer = document.getElementById('trivia-answers');
+                answersContainer.innerHTML = '';
+                qData.a.forEach((answer, i) => {
+                    const btn = document.createElement('button');
+                    btn.classList.add('btn-pirate', 'text-xl', 'md:text-2xl', 'p-6', 'rounded-xl', 'answer-btn', 'shadow-2xl');
+                    btn.innerHTML = `<span class="relative z-10">${answer}</span>`;
+                    btn.onclick = () => this.checkAnswer(i, btn);
+                    answersContainer.appendChild(btn);
+                });
+                document.getElementById('trivia-feedback').textContent = '';
+                document.getElementById('trivia-next').classList.add('hidden');
+            },
+
+            checkAnswer(selectedIndex, btn) {
+                document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+                const correctIndex = this.questions[this.currentQ].correct;
+                const feedback = document.getElementById('trivia-feedback');
+                if(selectedIndex === correctIndex) {
+                    this.score++;
+                    feedback.textContent = "⚓ CORRECT! ⚓";
+                    feedback.style.color = "var(--sea-foam)";
+                    btn.classList.add('correct');
+                } else {
+                    feedback.textContent = "☠️ WRONG! ☠️";
+                    feedback.style.color = "var(--pirate-red)";
+                    btn.classList.add('wrong');
+                    document.querySelectorAll('.answer-btn')[correctIndex].classList.add('correct');
+                }
+                
+                if (this.currentQ < this.questions.length - 1) {
+                    document.getElementById('trivia-next').classList.remove('hidden');
+                } else {
+                    setTimeout(() => this.showResults(), 1500);
+                }
+            },
+            
+            nextQuestion() {
+                this.currentQ++;
+                this.displayQuestion();
+            },
+
+            showResults() {
+                document.getElementById('trivia-card').classList.add('hidden');
+                document.getElementById('trivia-results').classList.remove('hidden');
+                document.getElementById('trivia-final-score').textContent = `${this.score} / ${this.questions.length}`;
+            }
+        };
+        
+        function startTrivia() { 
+            document.getElementById('trivia-next').addEventListener('click', () => triviaGame.nextQuestion());
+            triviaGame.start(); 
+        }
+
+        
+        const personalityQuiz = {
+            questions: [
+                { q: "A treasure map falls into your hands. What do you do?", o: { "Go for it! Adventure awaits!": "Luffy", "Analyze it first. Could be a trap.": "Nami", "I have a bad feeling about this...": "Usopp", "Let's see if there's food there.": "Sanji" } },
+                { q: "Your friend is in trouble. Your first instinct is to:", o: { "Punch the problem away!": "Luffy", "Get lost on the way to help.": "Zoro", "Think of a clever plan to save them.": "Nami", "Create a distraction with a story.": "Usopp" } },
+                { q: "What's most important to you?", o: { "My dream and my friends!": "Luffy", "Honor and loyalty above all.": "Zoro", "Money and my own safety.": "Nami", "Being a brave warrior of the sea!": "Usopp" } }
+            ],
+            results: {
+                "Luffy": { name: "Monkey D. Luffy", desc: "You're an adventurous, optimistic, and fiercely loyal friend who loves a good meal. Your dream is your ultimate goal!", img: "images/luffy.png" },
+                "Zoro": { name: "Roronoa Zoro", desc: "You are serious, determined, and incredibly loyal, though you might get lost sometimes. You value strength and honor above all.", img: "images/zoro.png" },
+                "Nami": { name: "Nami", desc: "You are intelligent, cunning, and have a love for treasure, but your deepest loyalty is to your friends.", img: "images/nami.png" },
+                "Usopp": { name: "Usopp", desc: "You are creative, have a big heart, and can be a bit of a coward, but you always step up to protect your friends when it counts.", img: "images/usopp.png" },
+                "Sanji": { name: "Sanji", desc: "You are passionate, an amazing cook, and can be a bit of a romantic. You fight with style and flair!", img: "images/sanji.png" },
+            },
+            currentQ: 0,
+            answers: [],
+
+            start() {
+                this.currentQ = 0;
+                this.answers = [];
+                document.getElementById('quiz-card').classList.remove('hidden');
+                document.getElementById('quiz-result').classList.add('hidden');
+                document.getElementById('quiz-total').textContent = this.questions.length;
+                this.displayQuestion();
+            },
+
+            displayQuestion() {
+                const qData = this.questions[this.currentQ];
+                document.getElementById('quiz-current').textContent = this.currentQ + 1;
+                document.getElementById('quiz-question').textContent = qData.q;
+                const optionsContainer = document.getElementById('quiz-options');
+                optionsContainer.innerHTML = '';
+                for (const [text, value] of Object.entries(qData.o)) {
+                    const btn = document.createElement('button');
+                    btn.classList.add('btn-pirate', 'text-xl', 'md:text-2xl', 'p-6', 'rounded-xl', 'shadow-2xl');
+                    btn.innerHTML = `<span class="relative z-10">${text}</span>`;
+                    btn.onclick = () => this.selectAnswer(value);
+                    optionsContainer.appendChild(btn);
+                }
+            },
+            
+            selectAnswer(answer) {
+                this.answers.push(answer);
+                this.currentQ++;
+                if (this.currentQ < this.questions.length) {
+                    this.displayQuestion();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            showResult() {
+                const count = {};
+                this.answers.forEach(ans => count[ans] = (count[ans] || 0) + 1);
+                const resultChar = Object.keys(count).reduce((a, b) => count[a] > count[b] ? a : b);
+                const resultData = this.results[resultChar];
+
+                document.getElementById('quiz-card').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                
+                document.getElementById('quiz-result-name').textContent = resultData.name;
+                document.getElementById('quiz-result-img').src = resultData.img;
+                document.getElementById('quiz-result-desc').textContent = resultData.desc;
+            }
+        };
+        
+        function startQuiz() { personalityQuiz.start(); }
+
+    </script>
+</body>
+</html>
+
